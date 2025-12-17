@@ -1,0 +1,12 @@
+data_in 0 4b0000
+data 4b0000 93fdb00
+data_out 98adb00 11b020
+work 99c8b80 80
+weight 99c8c00 19ba668
+drp_config b383280 13f118
+aimac_param_cmd b4c23c0 4380
+aimac_param_desc b4c6740 bd0
+aimac_cmd b4c7340 2a1c0
+aimac_desc b4f1500 16d0
+drp_param b4f2c00 f30
+drp_desc b4f3b80 ce0
