@@ -16,6 +16,9 @@
 // ********************************************************************************************************************
 #include <rzv_yolov8/yolov8_utils.hpp>
 
+#include <algorithm>
+#include <cmath>
+
 namespace rzv_model
 {
 // Refer to the /model.22/dfl/Softmax node in the yolov8_*.onnx model
