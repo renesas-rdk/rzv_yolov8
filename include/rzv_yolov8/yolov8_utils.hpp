@@ -17,6 +17,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <vector>
 
 namespace rzv_model
 {
@@ -26,8 +27,10 @@ public:
   // Helper functions corresponding to the yolov8_*.onnx model nodes
   static void softmax(const float * input, int size, float * output);
   static float stage_conv(const float * input, int size);
-  static float * stage_add_0(float * arr, int32_t h, int32_t w);
-  static float * stage_add_1(float * arr, int32_t h, int32_t w);
+  static void stage_add_0(
+  const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out);
+  static void stage_add_1(
+    const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out);
   static void stage_mul(float * arr, int32_t h, int32_t w);
   static double sigmoid(double x);
 };

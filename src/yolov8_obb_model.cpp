@@ -397,13 +397,11 @@ void Yolov8OBBModel::dfl_process(
   YOLOv8Utils::stage_mul(sum_tb_bt.data(), H, W);
 
   // Stage add + mul for rotated channels
-  float * rot_sub_added_raw = YOLOv8Utils::stage_add_0(rotated_sub.data(), H, W);
-  std::vector<float> rot_sub_added(rot_sub_added_raw, rot_sub_added_raw + HW);
-  delete[] rot_sub_added_raw;
+  std::vector<float> rot_sub_added;
+  YOLOv8Utils::stage_add_0(rotated_sub, H, W, rot_sub_added);
 
-  float * rot_add_added_raw = YOLOv8Utils::stage_add_1(rotated_add.data(), H, W);
-  std::vector<float> rot_add_added(rot_add_added_raw, rot_add_added_raw + HW);
-  delete[] rot_add_added_raw;
+  std::vector<float> rot_add_added;
+  YOLOv8Utils::stage_add_1(rotated_add, H, W, rot_add_added);
 
   YOLOv8Utils::stage_mul(rot_sub_added.data(), H, W);
   YOLOv8Utils::stage_mul(rot_add_added.data(), H, W);

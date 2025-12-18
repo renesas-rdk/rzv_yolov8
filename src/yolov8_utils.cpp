@@ -14,10 +14,9 @@
 // OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE CONTENTS. Third-party contents included in this file may
 // be subject to different terms.
 // ********************************************************************************************************************
-#include <rzv_yolov8/yolov8_utils.hpp>
-
 #include <algorithm>
 #include <cmath>
+#include <rzv_yolov8/yolov8_utils.hpp>
 
 namespace rzv_model
 {
@@ -54,35 +53,32 @@ float YOLOv8Utils::stage_conv(const float * input, int size)
 }
 
 // Refer to the /model.22/Add_1 node in the yolov8_*.onnx model
-float * YOLOv8Utils::stage_add_0(float * arr, int32_t h, int32_t w)
+void YOLOv8Utils::stage_add_0(
+  const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out)
 {
-  float * param = new float[w];
-  for (int i = 0; i < w; i++) {
-    param[i] = i + 0.5;  // [0.5, 1.5, ... , ]
-  }
+  out.resize(static_cast<size_t>(h) * w);
 
-  float * result = new float[h * w];
-  for (int _h = 0; _h < h; _h++) {
-    for (int _w = 0; _w < w; _w++) {
-      result[_h * w + _w] = arr[_h * w + _w] + param[_w];
+  for (int _h = 0; _h < h; ++_h) {
+    for (int _w = 0; _w < w; ++_w) {
+      const float param = static_cast<float>(_w) + 0.5f;
+      out[_h * w + _w] = arr[_h * w + _w] + param;
     }
   }
-  delete[] param;
-  return result;
 }
 
 // Refer to the /model.22/Add_1 node in the yolov8_*.onnx model
-float * YOLOv8Utils::stage_add_1(float * arr, int32_t h, int32_t w)
+void YOLOv8Utils::stage_add_1(const std::vector<float>& arr,
+                             int32_t h, int32_t w,
+                             std::vector<float>& out)
 {
-  float param = 0.5;
-  float * result = new float[h * w];
-  for (int _h = 0; _h < h; _h++) {
-    for (int _w = 0; _w < w; _w++) {
-      result[_h * w + _w] = arr[_h * w + _w] + param;
+  out.resize(static_cast<size_t>(h) * w);
+
+  for (int _h = 0; _h < h; ++_h) {
+    const float param = static_cast<float>(_h) + 0.5f;
+    for (int _w = 0; _w < w; ++_w) {
+      out[_h * w + _w] = arr[_h * w + _w] + param;
     }
-    param += 1;
   }
-  return result;
 }
 
 // Refer to the /model.22/Mul_5 node in the yolov8_OBB.onnx model
