@@ -16,9 +16,6 @@
 // ********************************************************************************************************************
 #pragma once
 
-#include <memory>
-#include <opencv2/dnn/dnn.hpp>
-#include <opencv2/opencv.hpp>
 #include <vector>
 
 #include "rzv_yolov8/yolov8_base.hpp"

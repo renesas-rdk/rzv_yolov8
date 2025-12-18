@@ -18,6 +18,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
+#include <opencv2/dnn/dnn.hpp>
+#include <opencv2/opencv.hpp>
 #include <thread>
 
 #include "rzv_model/utils.hpp"
@@ -545,7 +548,8 @@ std::unique_ptr<ModelResult> Yolov8OBBModel::postprocess(
         class_name = this->class_names[pred_class];
       } else {
         RCLCPP_WARN(
-          get_logger(), "Predicted class id %d is out of range, assigning default name", pred_class);
+          get_logger(), "Predicted class id %d is out of range, assigning default name",
+          pred_class);
         class_name = "class_" + std::to_string(pred_class);
       }
 
