@@ -16,7 +16,6 @@ add_library(${PROJECT_NAME} SHARED
   src/yolov8_base.cpp
   src/yolov8_utils.cpp
   src/yolov8_obb_model.cpp
-  src/yolov8_obb_chess_lying_model.cpp
 )
 
 # include directories
@@ -58,11 +57,6 @@ install(
 install(
   DIRECTORY include/
   DESTINATION include/
-)
-
-install(
-  DIRECTORY config/
-  DESTINATION share/${PROJECT_NAME}/config/
 )
 
 ament_export_include_directories(include)
