@@ -31,7 +31,7 @@ public:
   const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out);
   static void stage_add_1(
     const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out);
-  static void stage_mul(float * arr, int32_t h, int32_t w);
+  static void stage_mul(float * arr, int32_t h, int32_t w, int32_t div_val = 1);
   static double sigmoid(double x);
 };
 }  // namespace rzv_model

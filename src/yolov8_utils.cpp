@@ -82,16 +82,16 @@ void YOLOv8Utils::stage_add_1(const std::vector<float>& arr,
 }
 
 // Refer to the /model.22/Mul_5 node in the yolov8_OBB.onnx model
-void YOLOv8Utils::stage_mul(float * arr, int32_t h, int32_t w)
+void YOLOv8Utils::stage_mul(float * arr, int32_t h, int32_t w, int32_t div_val)
 {
   for (int _h = 0; _h < h; _h++) {
     for (int _w = 0; _w < w; _w++) {
       if (h == 80) {
-        arr[_h * w + _w] = arr[_h * w + _w] * 8.0f;
+        arr[_h * w + _w] = arr[_h * w + _w] * 8.0f / div_val;
       } else if (h == 40) {
-        arr[_h * w + _w] = arr[_h * w + _w] * 16.0f;
+        arr[_h * w + _w] = arr[_h * w + _w] * 16.0f / div_val;
       } else if (h == 20) {
-        arr[_h * w + _w] = arr[_h * w + _w] * 32.0f;
+        arr[_h * w + _w] = arr[_h * w + _w] * 32.0f / div_val;
       }
     }
   }
