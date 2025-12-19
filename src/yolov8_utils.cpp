@@ -67,9 +67,8 @@ void YOLOv8Utils::stage_add_0(
 }
 
 // Refer to the /model.22/Add_1 node in the yolov8_*.onnx model
-void YOLOv8Utils::stage_add_1(const std::vector<float>& arr,
-                             int32_t h, int32_t w,
-                             std::vector<float>& out)
+void YOLOv8Utils::stage_add_1(
+  const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out)
 {
   out.resize(static_cast<size_t>(h) * w);
 
@@ -77,6 +76,34 @@ void YOLOv8Utils::stage_add_1(const std::vector<float>& arr,
     const float param = static_cast<float>(_h) + 0.5f;
     for (int _w = 0; _w < w; ++_w) {
       out[_h * w + _w] = arr[_h * w + _w] + param;
+    }
+  }
+}
+
+// Refer to the /model.22/Sub_1 node in the yolov8.onnx model
+void YOLOv8Utils::stage_sub_0(
+  const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out)
+{
+  out.resize(static_cast<size_t>(h) * w);
+
+  for (int _h = 0; _h < h; ++_h) {
+    for (int _w = 0; _w < w; ++_w) {
+      const float param = static_cast<float>(_w) + 0.5f;
+      out[_h * w + _w] = param - arr[_h * w + _w];
+    }
+  }
+}
+
+// Refer to the /model.22/Sub_1 node in the yolov8.onnx model
+void YOLOv8Utils::stage_sub_1(
+  const std::vector<float> & arr, int32_t h, int32_t w, std::vector<float> & out)
+{
+  out.resize(static_cast<size_t>(h) * w);
+
+  for (int _h = 0; _h < h; ++_h) {
+    const float param = static_cast<float>(_h) + 0.5f;
+    for (int _w = 0; _w < w; ++_w) {
+      out[_h * w + _w] = param - arr[_h * w + _w];
     }
   }
 }
