@@ -7,6 +7,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs)
 find_package(rzv_model REQUIRED)
@@ -16,6 +17,7 @@ add_library(${PROJECT_NAME} SHARED
   src/yolov8_base.cpp
   src/yolov8_utils.cpp
   src/yolov8_obb_model.cpp
+  src/yolov8_detect_model.cpp
 )
 
 # include directories
