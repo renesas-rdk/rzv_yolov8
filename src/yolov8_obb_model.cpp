@@ -480,14 +480,9 @@ std::unique_ptr<ModelResult> Yolov8OBBModel::postprocess(
 
   // Create Mat in channel-first format (C × N) from output buffer, then convert it to grid-first format (N × C) via transpose
   // drpai_output_buf is a flat buffer containing all predictions with shape (num_classes + 5, num_grid_points)
-  cv::Mat mat_cf(num_classes + 5, num_grid_points, CV_32F, drpai_output_buf.data());
+  cv::Mat mat_cf(this->get_output_tensor_size(), num_grid_points, CV_32F, drpai_output_buf.data());
   cv::Mat predictions;
   cv::transpose(mat_cf, predictions);
-
-  // predictions shape
-  RCLCPP_DEBUG(
-    get_logger(), "Predictions shape after transpose: (%d, %d)", predictions.rows,
-    predictions.cols);
 
   // Apply post-processing steps on predictions such as decoding bounding boxes and class scores
   float probability = 0;
