@@ -7,9 +7,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(geometry_msgs)
 find_package(rzv_model REQUIRED)
 
 # create target
@@ -32,8 +30,6 @@ target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
 # ROS2 dependencies
 ament_target_dependencies(${PROJECT_NAME}
   rclcpp
-  ament_index_cpp
-  geometry_msgs
   rzv_model
 )
 
