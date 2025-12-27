@@ -38,11 +38,11 @@ struct YOLOv8OBBDetectionResult : public ModelResult
   std::vector<YOLOv8OBBDetection> detections;
 };
 
-class Yolov8OBBModel : public YOLOv8Base
+class YOLOv8OBBModel : public YOLOv8Base
 {
 public:
-  Yolov8OBBModel();
-  virtual ~Yolov8OBBModel();
+  YOLOv8OBBModel();
+  virtual ~YOLOv8OBBModel();
 
   // Usage examples for running the model:
   // 1. Using the templated run method (recommended):

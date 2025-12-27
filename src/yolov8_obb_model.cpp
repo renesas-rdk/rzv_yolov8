@@ -28,7 +28,7 @@
 namespace rzv_model
 {
 
-Yolov8OBBModel::Yolov8OBBModel() : YOLOv8Base()
+YOLOv8OBBModel::YOLOv8OBBModel() : YOLOv8Base()
 {
   RCLCPP_INFO(get_logger(), "YOLOv8 OBB model instance created with default settings");
 
@@ -36,10 +36,10 @@ Yolov8OBBModel::Yolov8OBBModel() : YOLOv8Base()
   this->class_names = {"empty"};
 }
 
-Yolov8OBBModel::~Yolov8OBBModel() = default;
+YOLOv8OBBModel::~YOLOv8OBBModel() = default;
 
 // Split the output tensor into separate parts
-void Yolov8OBBModel::split_output_tensors(
+void YOLOv8OBBModel::split_output_tensors(
   const std::vector<cv::Mat> & output_tensors, std::vector<cv::Mat> & prediction_tensors,
   std::vector<cv::Mat> & dfl_tensors, std::vector<cv::Mat> & angles_tensors)
 {
@@ -81,7 +81,7 @@ void Yolov8OBBModel::split_output_tensors(
 }
 
 // Post-process DFL predictions
-void Yolov8OBBModel::postprocess_dfl_predictions(
+void YOLOv8OBBModel::postprocess_dfl_predictions(
   std::vector<cv::Mat> & prediction_tensors, std::vector<cv::Mat> & dfl_tensors,
   std::vector<cv::Mat> & angles_tensors, float * output_buf, int num_classes)
 {
@@ -264,7 +264,7 @@ void Yolov8OBBModel::postprocess_dfl_predictions(
   return;
 }
 
-void Yolov8OBBModel::angle_process(
+void YOLOv8OBBModel::angle_process(
   const cv::Mat & angles_tensor, std::vector<float> & angle_all_out,
   std::vector<float> & angle_sin_all_out, std::vector<float> & angle_cos_all_out)
 {
@@ -300,7 +300,7 @@ void Yolov8OBBModel::angle_process(
 }
 
 // DFL process helper function
-void Yolov8OBBModel::dfl_process(
+void YOLOv8OBBModel::dfl_process(
   const cv::Mat & dfl_tensors, std::vector<float> & dfl_all_out,
   const std::vector<float> & angle_sin_out, const std::vector<float> & angle_cos_out)
 {
@@ -425,13 +425,13 @@ void Yolov8OBBModel::dfl_process(
   std::copy(final_output.begin(), final_output.begin() + copy_size, dfl_all_out.begin());
 }
 
-int Yolov8OBBModel::get_output_tensor_size() const
+int YOLOv8OBBModel::get_output_tensor_size() const
 {
   // For YOLOv8-OBB, output tensor size is num_classes + 5 (4 obbox coords + angle)
   return this->num_classes + 5;
 }
 
-std::unique_ptr<ModelResult> Yolov8OBBModel::postprocess(
+std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
   const std::vector<cv::Mat> & output_tensors)
 {
   // YOLOv8-OBB output explanation:
