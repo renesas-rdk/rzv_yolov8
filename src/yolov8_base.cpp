@@ -84,7 +84,7 @@ cv::Mat YOLOv8Base::preprocess(const ModelInput & input) { return BaseModel::pre
 
 cv::Mat YOLOv8Base::fallback_preprocess(const ModelInput & input)
 {
-  return BaseModel::software_preprocess(input, false);
+  return BaseModel::software_preprocess(input, true, {0, 0, 0}, {1.0f, 1.0f, 1.0f});
 }
 
 void YOLOv8Base::sigmoid_process(
