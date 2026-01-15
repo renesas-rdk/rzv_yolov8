@@ -29,7 +29,7 @@ namespace rzv_model
 
 YOLOv8DetectModel::YOLOv8DetectModel() : YOLOv8Base()
 {
-  RCLCPP_INFO(get_logger(), "YOLOv8 Detect model instance created with default settings");
+  MODEL_INFO("YOLOv8 Detect model instance created with default settings");
 
   // Default class names (can be overridden with set_class_names)
   this->class_names = {"empty"};
@@ -47,23 +47,23 @@ void YOLOv8DetectModel::split_output_tensors(
   // - 1,3,5: DFL tensors
   for (size_t i = 0; i < output_tensors.size(); ++i) {
     if (output_tensors[i].empty()) {
-      RCLCPP_WARN(get_logger(), "Empty output tensor at index %zu", i);
+      MODEL_WARN("Empty output tensor at index {}", i);
       continue;
     }
     if (i % 2 == 0) {
       // Even index: prediction tensor
       prediction_tensors.push_back(output_tensors[i]);
 
-      RCLCPP_DEBUG(
-        get_logger(), "Prediction tensor %zu shape: [%d, %d, %d, %d]", i, output_tensors[i].size[0],
+      MODEL_DEBUG(
+        "Prediction tensor {} shape: [{}, {}, {}, {}]", i, output_tensors[i].size[0],
         output_tensors[i].size[1], output_tensors[i].size[2], output_tensors[i].size[3]);
 
     } else {
       // Odd index: DFL tensor
       dfl_tensors.push_back(output_tensors[i]);
 
-      RCLCPP_DEBUG(
-        get_logger(), "DFL tensor %zu shape: [%d, %d, %d, %d]", i, output_tensors[i].size[0],
+      MODEL_DEBUG(
+        "DFL tensor {} shape: [{}, {}, {}, {}]", i, output_tensors[i].size[0],
         output_tensors[i].size[1], output_tensors[i].size[2], output_tensors[i].size[3]);
     }
   }
@@ -126,12 +126,12 @@ void YOLOv8DetectModel::postprocess_dfl_predictions(
   auto prediction_task = [&](size_t idx) {
     const cv::Mat & tensor = prediction_tensors[idx];
     if (tensor.empty()) {
-      RCLCPP_WARN(get_logger(), "Empty Prediction tensor at index %zu", idx);
+      MODEL_WARN("Empty Prediction tensor at index {}", idx);
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      RCLCPP_WARN(
-        get_logger(), "Unexpected tensor format at index %zu. Dims: %d", idx, tensor.dims);
+      MODEL_WARN(
+        "Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     YOLOv8Base::sigmoid_process(tensor, sigmoid_out[idx], dfl_sigmoid_mode);
@@ -141,12 +141,12 @@ void YOLOv8DetectModel::postprocess_dfl_predictions(
   auto dfl_task = [&](size_t idx) {
     const cv::Mat & tensor = dfl_tensors[idx];
     if (tensor.empty()) {
-      RCLCPP_WARN(get_logger(), "Empty DFL tensor at index %zu", idx);
+      MODEL_WARN("Empty DFL tensor at index {}", idx);
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      RCLCPP_WARN(
-        get_logger(), "Unexpected tensor format at index %zu. Dims: %d", idx, tensor.dims);
+      MODEL_WARN(
+        "Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     dfl_process(tensor, dfl_out[idx]);
@@ -160,7 +160,7 @@ void YOLOv8DetectModel::postprocess_dfl_predictions(
   join_all(dfl_threads);
   join_all(prediction_threads);
 
-  RCLCPP_DEBUG(get_logger(), "All post-processing tasks completed");
+  MODEL_DEBUG("All post-processing tasks completed");
 
   // Concatenate all outputs into final output buffer
 
@@ -221,7 +221,7 @@ void YOLOv8DetectModel::dfl_process(const cv::Mat & dfl_tensors, std::vector<flo
 {
   // Validate input tensor: expect shape [1, C, H, W]
   if (dfl_tensors.dims != 4 || dfl_tensors.size[0] != 1) {
-    RCLCPP_ERROR(get_logger(), "Invalid DFL tensor shape");
+    MODEL_ERROR("Invalid DFL tensor shape");
     return;
   }
 
@@ -371,11 +371,11 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
   auto result = std::make_unique<YOLOv8DetectionResult>();
 
   if (output_tensors.empty()) {
-    RCLCPP_ERROR(get_logger(), "Empty output from YOLOv8-Detect model");
+    MODEL_ERROR("Empty output from YOLOv8-Detect model");
     return result;
   }
 
-  RCLCPP_DEBUG(get_logger(), "Processing %zu output tensors", output_tensors.size());
+  MODEL_DEBUG("Processing {} output tensors", output_tensors.size());
 
   // Prepare vectors for detection data
   std::vector<cv::Rect2f> bboxes;
@@ -394,8 +394,8 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
 
   split_output_tensors(output_tensors, prediction_tensors, dfl_tensors);
 
-  RCLCPP_DEBUG(get_logger(), "prediction_tensors size: %zu ", prediction_tensors.size());
-  RCLCPP_DEBUG(get_logger(), "dfl_tensors size: %zu ", dfl_tensors.size());
+  MODEL_DEBUG("prediction_tensors size: {} ", prediction_tensors.size());
+  MODEL_DEBUG("dfl_tensors size: {} ", dfl_tensors.size());
 
   // Post-Processing For YOLOv8-Detect
   postprocess_dfl_predictions(
@@ -421,7 +421,7 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
     } else {
       th_prob = logf(this->prob_threshold / (1.0f - this->prob_threshold));
     }
-    RCLCPP_DEBUG(get_logger(), "Threshold for non-sigmoid value: %.2f", th_prob);
+    MODEL_DEBUG("Threshold for non-sigmoid value: {}", th_prob);
   } else {
     // Threshold for sigmoid value
     th_prob = this->prob_threshold;  // TH_PROB
@@ -452,7 +452,7 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
       float center_y = predictions.at<float>(i, 1);
       float box_w = predictions.at<float>(i, 2);
       float box_h = predictions.at<float>(i, 3);
-      RCLCPP_DEBUG(get_logger(), "probability: %.2f", probability);
+      MODEL_DEBUG("probability: {}", probability);
 
       if (get_dfl_sigmoid_mode() >= DFLSigmoidMode::AfterThreshold)
         probability = YOLOv8Utils::sigmoid(probability);
@@ -462,8 +462,8 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
       if (pred_class >= 0 && pred_class < static_cast<int>(this->class_names.size())) {
         class_name = this->class_names[pred_class];
       } else {
-        RCLCPP_WARN(
-          get_logger(), "Predicted class id %d is out of range, assigning default name",
+        MODEL_WARN(
+          "Predicted class id {} is out of range, assigning default name",
           pred_class);
         class_name = "class_" + std::to_string(pred_class);
       }
@@ -480,7 +480,7 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
   std::vector<int> indices =
     Utils::non_maximum_suppression(bboxes, confidences, this->prob_threshold, this->nms_threshold);
 
-  RCLCPP_DEBUG(get_logger(), "Number of detections after NMS: %zu", indices.size());
+  MODEL_DEBUG("Number of detections after NMS: {}", indices.size());
 
   // Process the kept detections
   for (int idx : indices) {
@@ -509,14 +509,14 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
     detection.is_valid = true;
 
     result->detections.push_back(detection);
-    RCLCPP_DEBUG(
-      get_logger(), "Final detection: %s at: %2d, %d, %d, %d with score %0.2f",
+    MODEL_DEBUG(
+      "Final detection: {} at: {}, {}, {}, {} with score {}",
       detection.class_name.c_str(), detection.bbox.x, detection.bbox.y, detection.bbox.width,
       detection.bbox.height, detection.confidence);
   }
 
   if (indices.empty()) {
-    RCLCPP_DEBUG(get_logger(), "No detections passed NMS");
+    MODEL_DEBUG("No detections passed NMS");
   }
   return result;
 }

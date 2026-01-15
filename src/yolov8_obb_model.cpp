@@ -30,7 +30,7 @@ namespace rzv_model
 
 YOLOv8OBBModel::YOLOv8OBBModel() : YOLOv8Base()
 {
-  RCLCPP_INFO(get_logger(), "YOLOv8 OBB model instance created with default settings");
+  MODEL_INFO("YOLOv8 OBB model instance created with default settings");
 
   // Default class names (can be overridden with set_class_names)
   this->class_names = {"empty"};
@@ -49,23 +49,23 @@ void YOLOv8OBBModel::split_output_tensors(
   // - 6,7,8: angles tensors
   for (size_t i = 0; i < output_tensors.size() - 3; ++i) {
     if (output_tensors[i].empty()) {
-      RCLCPP_WARN(get_logger(), "Empty output tensor at index %zu", i);
+      MODEL_WARN("Empty output tensor at index {}", i);
       continue;
     }
     if (i % 2 == 0) {
       // Even index: prediction tensor
       prediction_tensors.push_back(output_tensors[i]);
 
-      RCLCPP_DEBUG(
-        get_logger(), "Prediction tensor %zu shape: [%d, %d, %d, %d]", i, output_tensors[i].size[0],
+      MODEL_DEBUG(
+        "Prediction tensor {} shape: [{}, {}, {}, {}]", i, output_tensors[i].size[0],
         output_tensors[i].size[1], output_tensors[i].size[2], output_tensors[i].size[3]);
 
     } else {
       // Odd index: DFL tensor
       dfl_tensors.push_back(output_tensors[i]);
 
-      RCLCPP_DEBUG(
-        get_logger(), "DFL tensor %zu shape: [%d, %d, %d, %d]", i, output_tensors[i].size[0],
+      MODEL_DEBUG(
+        "DFL tensor {} shape: [{}, {}, {}, {}]", i, output_tensors[i].size[0],
         output_tensors[i].size[1], output_tensors[i].size[2], output_tensors[i].size[3]);
     }
   }
@@ -73,7 +73,7 @@ void YOLOv8OBBModel::split_output_tensors(
   // Last 3 are angles tensors
   for (size_t i = output_tensors.size() - 3; i < output_tensors.size(); ++i) {
     if (output_tensors[i].empty()) {
-      RCLCPP_WARN(get_logger(), "Empty angles tensor at index %zu", i);
+      MODEL_WARN("Empty angles tensor at index {}", i);
       continue;
     }
     angles_tensors.push_back(output_tensors[i]);
@@ -144,12 +144,11 @@ void YOLOv8OBBModel::postprocess_dfl_predictions(
   auto angle_task = [&](size_t idx) {
     const cv::Mat & tensor = angles_tensors[idx];
     if (tensor.empty()) {
-      RCLCPP_WARN(get_logger(), "Empty Angles tensor at index %zu", idx);
+      MODEL_WARN("Empty Angles tensor at index {}", idx);
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      RCLCPP_WARN(
-        get_logger(), "Unexpected tensor format at index %zu. Dims: %d", idx, tensor.dims);
+      MODEL_WARN("Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     angle_process(tensor, angle_out[idx], angle_sin_out[idx], angle_cos_out[idx]);
@@ -159,12 +158,11 @@ void YOLOv8OBBModel::postprocess_dfl_predictions(
   auto prediction_task = [&](size_t idx) {
     const cv::Mat & tensor = prediction_tensors[idx];
     if (tensor.empty()) {
-      RCLCPP_WARN(get_logger(), "Empty Prediction tensor at index %zu", idx);
+      MODEL_WARN("Empty Prediction tensor at index {}", idx);
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      RCLCPP_WARN(
-        get_logger(), "Unexpected tensor format at index %zu. Dims: %d", idx, tensor.dims);
+      MODEL_WARN("Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     YOLOv8Base::sigmoid_process(tensor, sigmoid_out[idx], dfl_sigmoid_mode);
@@ -174,12 +172,11 @@ void YOLOv8OBBModel::postprocess_dfl_predictions(
   auto dfl_task = [&](size_t idx) {
     const cv::Mat & tensor = dfl_tensors[idx];
     if (tensor.empty()) {
-      RCLCPP_WARN(get_logger(), "Empty DFL tensor at index %zu", idx);
+      MODEL_WARN("Empty DFL tensor at index {}", idx);
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      RCLCPP_WARN(
-        get_logger(), "Unexpected tensor format at index %zu. Dims: %d", idx, tensor.dims);
+      MODEL_WARN("Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     dfl_process(tensor, dfl_out[idx], angle_sin_out[idx], angle_cos_out[idx]);
@@ -199,7 +196,7 @@ void YOLOv8OBBModel::postprocess_dfl_predictions(
   join_all(prediction_threads);
   join_all(dfl_threads);
 
-  RCLCPP_DEBUG(get_logger(), "All post-processing tasks completed");
+  MODEL_DEBUG("All post-processing tasks completed");
 
   // Concatenate all outputs into final output buffer
   // Step 1: Concatenate angle outputs
@@ -270,7 +267,7 @@ void YOLOv8OBBModel::angle_process(
 {
   // Validate dimensions
   if (angles_tensor.dims != 4 || angles_tensor.size[0] != 1 || angles_tensor.size[1] != 1) {
-    RCLCPP_ERROR(get_logger(), "Invalid prediction tensor shape. Expect [1,1,H,W]");
+    MODEL_ERROR("Invalid prediction tensor shape. Expect [1,1,H,W]");
     return;
   }
 
@@ -306,7 +303,7 @@ void YOLOv8OBBModel::dfl_process(
 {
   // Validate input tensor: expect shape [1, C, H, W]
   if (dfl_tensors.dims != 4 || dfl_tensors.size[0] != 1) {
-    RCLCPP_ERROR(get_logger(), "Invalid DFL tensor shape");
+    MODEL_ERROR("Invalid DFL tensor shape");
     return;
   }
 
@@ -446,11 +443,11 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
   auto result = std::make_unique<YOLOv8OBBDetectionResult>();
 
   if (output_tensors.empty()) {
-    RCLCPP_ERROR(get_logger(), "Empty output from YOLOv8-OBB model");
+    MODEL_ERROR("Empty output from YOLOv8-OBB model");
     return result;
   }
 
-  RCLCPP_DEBUG(get_logger(), "Processing %zu output tensors", output_tensors.size());
+  MODEL_DEBUG("Processing {} output tensors", output_tensors.size());
 
   // Prepare vectors for detection data
   std::vector<cv::RotatedRect> obboxes;
@@ -470,9 +467,9 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
 
   split_output_tensors(output_tensors, prediction_tensors, dfl_tensors, angles_tensors);
 
-  RCLCPP_DEBUG(get_logger(), "prediction_tensors size: %zu ", prediction_tensors.size());
-  RCLCPP_DEBUG(get_logger(), "dfl_tensors size: %zu ", dfl_tensors.size());
-  RCLCPP_DEBUG(get_logger(), "angles_tensor size: %zu ", angles_tensors.size());
+  MODEL_DEBUG("prediction_tensors size: {} ", prediction_tensors.size());
+  MODEL_DEBUG("dfl_tensors size: {} ", dfl_tensors.size());
+  MODEL_DEBUG("angles_tensor size: {} ", angles_tensors.size());
 
   // Post-Processing For YOLOv8-OBB
   postprocess_dfl_predictions(
@@ -498,7 +495,7 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
     } else {
       th_prob = logf(this->prob_threshold / (1.0f - this->prob_threshold));
     }
-    RCLCPP_DEBUG(get_logger(), "Threshold for non-sigmoid value: %.2f", th_prob);
+    MODEL_DEBUG("Threshold for non-sigmoid value: {}", th_prob);
   } else {
     // Threshold for sigmoid value
     th_prob = this->prob_threshold;  // TH_PROB
@@ -530,7 +527,7 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
       float box_w = predictions.at<float>(i, 2);
       float box_h = predictions.at<float>(i, 3);
       float angle_rad = predictions.at<float>(i, num_classes + 4);
-      RCLCPP_DEBUG(get_logger(), "probability: %.2f", probability);
+      MODEL_DEBUG("probability: {}", probability);
 
       if (get_dfl_sigmoid_mode() >= DFLSigmoidMode::AfterThreshold)
         probability = YOLOv8Utils::sigmoid(probability);
@@ -540,9 +537,7 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
       if (pred_class >= 0 && pred_class < static_cast<int>(this->class_names.size())) {
         class_name = this->class_names[pred_class];
       } else {
-        RCLCPP_WARN(
-          get_logger(), "Predicted class id %d is out of range, assigning default name",
-          pred_class);
+        MODEL_WARN("Predicted class id {} is out of range, assigning default name", pred_class);
         class_name = "class_" + std::to_string(pred_class);
       }
 
@@ -561,7 +556,7 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
 
   cv::dnn::NMSBoxes(obboxes, confidences, this->prob_threshold, this->nms_threshold, indices);
 
-  RCLCPP_DEBUG(get_logger(), "Number of detections after NMS: %zu", indices.size());
+  MODEL_DEBUG("Number of detections after NMS: {}", indices.size());
 
   // Process the kept detections
   for (int idx : indices) {
@@ -582,16 +577,15 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
     detection.is_valid = true;
 
     result->detections.push_back(detection);
-    RCLCPP_DEBUG(
-      get_logger(),
-      "Final detection: %s at: %2f, %2f, %2f, %2f with angle, %2f and with score %0.2f",
+    MODEL_DEBUG(
+      "Final detection: {} at: {}, {}, {}, {} with angle, {} and with score {}",
       detection.class_name.c_str(), detection.obbox.center.x, detection.obbox.center.y,
       detection.obbox.size.width, detection.obbox.size.height, detection.obbox.angle,
       detection.confidence);
   }
 
   if (indices.empty()) {
-    RCLCPP_DEBUG(get_logger(), "No detections passed NMS");
+    MODEL_DEBUG("No detections passed NMS");
   }
 
   return result;

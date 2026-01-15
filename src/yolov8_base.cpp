@@ -25,7 +25,7 @@ YOLOv8Base::YOLOv8Base() : BaseModel()
   // For YOLOv8, the padding color is (114, 114, 114)
   this->set_padding_color(cv::Scalar(114, 114, 114));
 
-  RCLCPP_INFO(get_logger(), "Initialized YOLOv8 base model");
+  MODEL_INFO("Initialized YOLOv8 base model");
 }
 
 YOLOv8Base::~YOLOv8Base() = default;
@@ -37,17 +37,16 @@ void YOLOv8Base::set_class_names(const std::vector<std::string> & class_names)
   this->total_tensors = this->get_output_tensor_size();
   this->num_inf_out =
     total_tensors * num_80_out + total_tensors * num_40_out + total_tensors * num_20_out;
-  RCLCPP_INFO(get_logger(), "Set %d class names for YOLOv8 model", this->num_classes);
+  MODEL_INFO("Set {} class names for YOLOv8 model", this->num_classes);
 }
 
 void YOLOv8Base::set_confidence_threshold(float threshold)
 {
   if (threshold >= 0.0f && threshold <= 1.0f) {
     this->prob_threshold = threshold;
-    RCLCPP_INFO(get_logger(), "Set confidence threshold to %.2f", threshold);
+    MODEL_INFO("Set confidence threshold to {}", threshold);
   } else {
-    RCLCPP_WARN(
-      get_logger(), "Invalid confidence threshold: %.2f (must be between 0.0 and 1.0)", threshold);
+    MODEL_WARN("Invalid confidence threshold: {} (must be between 0.0 and 1.0)", threshold);
   }
 }
 
@@ -55,17 +54,16 @@ void YOLOv8Base::set_nms_threshold(float threshold)
 {
   if (threshold >= 0.0f && threshold <= 1.0f) {
     this->nms_threshold = threshold;
-    RCLCPP_INFO(get_logger(), "Set MMS threshold to %.2f", threshold);
+    MODEL_INFO("Set MMS threshold to {}", threshold);
   } else {
-    RCLCPP_WARN(
-      get_logger(), "Invalid MMS threshold: %.2f (must be between 0.0 and 1.0)", threshold);
+    MODEL_WARN("Invalid MMS threshold: {} (must be between 0.0 and 1.0)", threshold);
   }
 }
 
 void YOLOv8Base::set_dfl_sigmoid_mode(DFLSigmoidMode mode)
 {
   this->dfl_sigmoid_mode = mode;
-  RCLCPP_INFO(get_logger(), "Set DFL sigmoid mode to %d", static_cast<int>(this->dfl_sigmoid_mode));
+  MODEL_INFO("Set DFL sigmoid mode to {}", static_cast<int>(this->dfl_sigmoid_mode));
 }
 
 void YOLOv8Base::set_cpu_dfl_multi_thread(bool enable) { this->cpu_dfl_multi_thread = enable; }
@@ -93,7 +91,7 @@ void YOLOv8Base::sigmoid_process(
 {
   // For the YOLOv8 prediction outputs with shape [1, num_classes, H, W]
   if (prediction_tensors.dims != 4 || prediction_tensors.size[0] != 1) {
-    RCLCPP_ERROR(get_logger(), "Invalid prediction tensor shape");
+    MODEL_ERROR("Invalid prediction tensor shape");
     return;
   }
 
