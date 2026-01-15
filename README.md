@@ -21,7 +21,9 @@ The classes are designed to be used via the ``rzv_model::BaseModel`` interface (
 
 ## Usage
 
-For preparing the AI model files and converting to the DRP-AI compatible format, please refer to the ``TBD`` documentation.
+For preparing the AI model files and converting to the DRP-AI compatible format, please refer to the:
+- [Ultralytics YOLO Docs](https://docs.ultralytics.com/)
+- [How to convert yolov8_onnx models for V2H](https://github.com/renesas-rz/rzv_drp-ai_tvm/blob/v2.7.0/docs/model_list/how_to_convert/How_to_convert_yolov8_onnx_models_V2H.md)
 
 ### Basic YOLOv8 Detection
 
@@ -36,13 +38,21 @@ std::vector<std::string> class_names = {"person", "car", "bicycle", "dog", "cat"
 model->set_class_names(class_names);
 model->set_confidence_threshold(0.5f);
 model->set_nms_threshold(0.4f);
+model->set_cpu_dfl_multi_thread(false);
 
 // Load model
 model->load("path/to/yolov8_model");
 
+// Process image
+cv::Mat bgr_image = cv::imread("image.png");
+// Convert BGR → RGBA
+cv::Mat rgba_image;
+cv::cvtColor(bgr_image, rgba_image, cv::COLOR_BGR2RGBA);
+// Convert RGBA → YUV422 YUYV
+cv::Mat yuv422_image = rzv_model::Utils::rgba_to_yuv422(rgba_image, rzv_model::YUV422Format::YUYV);
+
 // Run inference
-cv::Mat input_image = cv::imread("image.jpg");
-auto object_image_input = rzv_model::ModelInput{input_image, cv::Rect(0, 0, input_image.cols, input_image.rows)};
+auto object_image_input = rzv_model::ModelInput{yuv422_image, cv::Rect(0, 0, input_image.cols, input_image.rows)};
 auto result = model->run<rzv_model::YOLOv8DetectionResult>(object_image_input);
 
 // Process results
@@ -68,14 +78,21 @@ std::vector<std::string> class_names = {"ship", "plane", "vehicle"}; // Must mat
 obb_model->set_class_names(class_names);
 obb_model->set_confidence_threshold(0.6f);
 obb_model->set_nms_threshold(0.5f);
+model->set_cpu_dfl_multi_thread(false);
 
 // Load model
 obb_model->load("path/to/yolov8_obb_model");
 
+// Process image
+cv::Mat bgr_image = cv::imread("image.png");
+// Convert BGR → RGBA
+cv::Mat rgba_image;
+cv::cvtColor(bgr_image, rgba_image, cv::COLOR_BGR2RGBA);
+// Convert RGBA → YUV422 YUYV
+cv::Mat yuv422_image = rzv_model::Utils::rgba_to_yuv422(rgba_image, rzv_model::YUV422Format::YUYV);
+
 // Run inference
-cv::Mat input_image = cv::imread("image.jpg");
-auto object_image_input =
-  rzv_model::ModelInput{input_image, cv::Rect(0, 0, input_image.cols, input_image.rows)};
+auto object_image_input = rzv_model::ModelInput{yuv422_image, cv::Rect(0, 0, yuv422_image.cols, yuv422_image.rows)};
 auto result = obb_model->run<rzv_model::YOLOv8OBBDetectionResult>(object_image_input);
 
 // Process oriented bounding box results
@@ -121,9 +138,16 @@ The package supports different sigmoid optimization modes for improved inference
 
 The package also allows enabling multi-threading for CPU-based DFL post-processing to further speed up inference on multi-core processors. Please adjust these settings based on your model size type and number of classes.
 
+## ROS2 Integration
+This package optionally provides a CMake integration module to simplify usage in ROS2
+packages. When enabled, the exported CMake files allow other ROS2 nodes to link against
+this model framework using `find_package(rzv_yolov8)` and `ament_target_dependencies`.
+
+It can also be built as a standalone C++ library using
+make or CMake when ROS2 dependencies (ament and other ROS packages) are removed.
+
 ## Dependencies
 
-- rclcpp
 - rzv_model (base model interface)
 - OpenCV
 
