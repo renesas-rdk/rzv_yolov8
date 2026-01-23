@@ -117,8 +117,8 @@ void YOLOv8OBBModel::postprocess_dfl_predictions(
     if (get_cpu_dfl_multi_thread()) {
       threads.reserve(n);
       for (size_t i = 0; i < n; ++i) {
-        // Capture i by value, capture this pointer and refs by lambda capture
-        threads.emplace_back([this, i, &task]() { task(i); });
+        // Capture 'task' by value to avoid dangling reference after run_tasks() returns
+        threads.emplace_back([this, i, task]() { task(i); });
       }
     } else {
       // Single-thread: run inline
