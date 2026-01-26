@@ -32,6 +32,12 @@ YOLOv8Base::~YOLOv8Base() = default;
 
 void YOLOv8Base::set_class_names(const std::vector<std::string> & class_names)
 {
+  if (this->image_size == 0) {
+    MODEL_ERROR("Image size is not set. Please call set_image_size() before setting class names.");
+    return;
+  }
+
+  // Set class names and update number of classes
   this->class_names = class_names;
   this->num_classes = static_cast<int>(class_names.size());
   this->total_tensors = this->get_output_tensor_size();
@@ -64,6 +70,21 @@ void YOLOv8Base::set_dfl_sigmoid_mode(DFLSigmoidMode mode)
 {
   this->dfl_sigmoid_mode = mode;
   MODEL_INFO("Set DFL sigmoid mode to {}", static_cast<int>(this->dfl_sigmoid_mode));
+}
+
+void YOLOv8Base::set_image_size(int size)
+{
+  // The image sizes should be multiples of 32 and call this function before setting class names
+  if (size % 32 != 0 || size <= 0) {
+    MODEL_ERROR("Invalid image size: {} (must be a positive multiple of 32)", size);
+    return;
+  }
+  
+  this->image_size = size;
+  this->num_80_out = (size / 8) * (size / 8);
+  this->num_40_out = (size / 16) * (size / 16);
+  this->num_20_out = (size / 32) * (size / 32);
+  this->num_grid_points = this->num_80_out + this->num_40_out + this->num_20_out;
 }
 
 void YOLOv8Base::set_cpu_dfl_multi_thread(bool enable) { this->cpu_dfl_multi_thread = enable; }

@@ -48,6 +48,7 @@ public:
   void set_nms_threshold(float threshold);
   void set_dfl_sigmoid_mode(DFLSigmoidMode mode);
   void set_cpu_dfl_multi_thread(bool enable);
+  void set_image_size(int size);
 
   const std::vector<std::string> & get_class_names() const;
   float get_confidence_threshold() const;
@@ -82,12 +83,12 @@ protected:
   DFLSigmoidMode dfl_sigmoid_mode = DFLSigmoidMode::AfterThreshold;
   bool cpu_dfl_multi_thread = true;
 
-  // Same for all YOLOv8 models type - Number of grid points for each output scale
-  static constexpr size_t num_80_out = 80u * 80u;  // 80×80 grid
-  static constexpr size_t num_40_out = 40u * 40u;  // 40×40 grid
-  static constexpr size_t num_20_out = 20u * 20u;  // 20×20 grid
-  static constexpr size_t num_grid_points =
-    num_80_out + num_40_out + num_20_out;  // Total grid points
+  // Grids size and image size
+  int image_size = 0;
+  size_t num_80_out = 0;
+  size_t num_40_out = 0;
+  size_t num_20_out = 0;
+  size_t num_grid_points = 0;
 
   // YOLOv8 specific members, change per model type
   size_t total_tensors;
