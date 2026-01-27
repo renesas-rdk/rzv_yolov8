@@ -79,7 +79,7 @@ void YOLOv8Base::set_image_size(int size)
     MODEL_ERROR("Invalid image size: {} (must be a positive multiple of 32)", size);
     return;
   }
-  
+
   this->image_size = size;
   this->num_80_out = (size / 8) * (size / 8);
   this->num_40_out = (size / 16) * (size / 16);

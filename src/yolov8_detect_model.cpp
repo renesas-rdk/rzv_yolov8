@@ -130,8 +130,7 @@ void YOLOv8DetectModel::postprocess_dfl_predictions(
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      MODEL_WARN(
-        "Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
+      MODEL_WARN("Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     YOLOv8Base::sigmoid_process(tensor, sigmoid_out[idx], dfl_sigmoid_mode);
@@ -145,8 +144,7 @@ void YOLOv8DetectModel::postprocess_dfl_predictions(
       return;
     }
     if (tensor.dims != 4 || tensor.size[0] != 1) {
-      MODEL_WARN(
-        "Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
+      MODEL_WARN("Unexpected tensor format at index {}. Dims: {}", idx, tensor.dims);
       return;
     }
     dfl_process(tensor, dfl_out[idx]);
@@ -324,10 +322,10 @@ void YOLOv8DetectModel::dfl_process(const cv::Mat & dfl_tensors, std::vector<flo
   }
 
   // Div and Mul operations
-  YOLOv8Utils::stage_mul(intm_4_add_out_0.data(), H, W, 2); // divide by 2
-  YOLOv8Utils::stage_mul(intm_4_add_out_1.data(), H, W, 2); // divide by 2
-  YOLOv8Utils::stage_mul(intm_4_sub_out_0.data(), H, W); // no divide
-  YOLOv8Utils::stage_mul(intm_4_sub_out_1.data(), H, W); // no divide
+  YOLOv8Utils::stage_mul(intm_4_add_out_0.data(), H, W, 2);  // divide by 2
+  YOLOv8Utils::stage_mul(intm_4_add_out_1.data(), H, W, 2);  // divide by 2
+  YOLOv8Utils::stage_mul(intm_4_sub_out_0.data(), H, W);     // no divide
+  YOLOv8Utils::stage_mul(intm_4_sub_out_1.data(), H, W);     // no divide
 
   // Build final channels in CHW (channel-major) order directly
   const int final_ch = 4;
@@ -462,9 +460,7 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
       if (pred_class >= 0 && pred_class < static_cast<int>(this->class_names.size())) {
         class_name = this->class_names[pred_class];
       } else {
-        MODEL_WARN(
-          "Predicted class id {} is out of range, assigning default name",
-          pred_class);
+        MODEL_WARN("Predicted class id {} is out of range, assigning default name", pred_class);
         class_name = "class_" + std::to_string(pred_class);
       }
 
@@ -510,9 +506,9 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
 
     result->detections.push_back(detection);
     MODEL_DEBUG(
-      "Final detection: {} at: {}, {}, {}, {} with score {}",
-      detection.class_name.c_str(), detection.bbox.x, detection.bbox.y, detection.bbox.width,
-      detection.bbox.height, detection.confidence);
+      "Final detection: {} at: {}, {}, {}, {} with score {}", detection.class_name.c_str(),
+      detection.bbox.x, detection.bbox.y, detection.bbox.width, detection.bbox.height,
+      detection.confidence);
   }
 
   if (indices.empty()) {
