@@ -390,8 +390,8 @@ void YOLOv8OBBModel::dfl_process(
   }
 
   // Apply fixed parameter stage ops (mutating in-place)
-  YOLOv8Utils::stage_mul(sum_lt_rt.data(), H, W);
-  YOLOv8Utils::stage_mul(sum_tb_bt.data(), H, W);
+  YOLOv8Utils::stage_mul(sum_lt_rt.data(), H, W, (this->image_size / H));
+  YOLOv8Utils::stage_mul(sum_tb_bt.data(), H, W, (this->image_size / H));
 
   // Stage add + mul for rotated channels
   std::vector<float> rot_sub_added;
@@ -400,8 +400,8 @@ void YOLOv8OBBModel::dfl_process(
   std::vector<float> rot_add_added;
   YOLOv8Utils::stage_add_1(rotated_add, H, W, rot_add_added);
 
-  YOLOv8Utils::stage_mul(rot_sub_added.data(), H, W);
-  YOLOv8Utils::stage_mul(rot_add_added.data(), H, W);
+  YOLOv8Utils::stage_mul(rot_sub_added.data(), H, W, (this->image_size / H));
+  YOLOv8Utils::stage_mul(rot_add_added.data(), H, W, (this->image_size / H));
 
   // Build final channels in CHW (channel-major) order directly
   const int final_ch = 4;

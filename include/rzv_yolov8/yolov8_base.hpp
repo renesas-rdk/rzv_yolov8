@@ -84,7 +84,7 @@ protected:
   bool cpu_dfl_multi_thread = true;
 
   // Grids size and image size
-  int image_size = 0;
+  size_t image_size = 0;
   size_t num_80_out = 0;
   size_t num_40_out = 0;
   size_t num_20_out = 0;

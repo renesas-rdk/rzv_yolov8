@@ -322,10 +322,10 @@ void YOLOv8DetectModel::dfl_process(const cv::Mat & dfl_tensors, std::vector<flo
   }
 
   // Div and Mul operations
-  YOLOv8Utils::stage_mul(intm_4_add_out_0.data(), H, W, 2);  // divide by 2
-  YOLOv8Utils::stage_mul(intm_4_add_out_1.data(), H, W, 2);  // divide by 2
-  YOLOv8Utils::stage_mul(intm_4_sub_out_0.data(), H, W);     // no divide
-  YOLOv8Utils::stage_mul(intm_4_sub_out_1.data(), H, W);     // no divide
+  YOLOv8Utils::stage_mul(intm_4_add_out_0.data(), H, W, (this->image_size / H), 2);  // divide by 2
+  YOLOv8Utils::stage_mul(intm_4_add_out_1.data(), H, W, (this->image_size / H), 2);  // divide by 2
+  YOLOv8Utils::stage_mul(intm_4_sub_out_0.data(), H, W, (this->image_size / H));     // no divide
+  YOLOv8Utils::stage_mul(intm_4_sub_out_1.data(), H, W, (this->image_size / H));     // no divide
 
   // Build final channels in CHW (channel-major) order directly
   const int final_ch = 4;
