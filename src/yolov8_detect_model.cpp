@@ -464,7 +464,7 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
         class_name = "class_" + std::to_string(pred_class);
       }
 
-      // Store detection data, bbox is the oriented bounding box
+      // Store detection data, bbox is converted from center format to top-left format
       bboxes.push_back(cv::Rect2f(center_x - box_w / 2.0f, center_y - box_h / 2.0f, box_w, box_h));
       confidences.push_back(probability);
       class_ids.push_back(pred_class);
