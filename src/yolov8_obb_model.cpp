@@ -552,9 +552,8 @@ std::unique_ptr<ModelResult> YOLOv8OBBModel::postprocess(
   }
 
   // Apply Non-Maximum Suppression for oriented bounding boxes
-  std::vector<int> indices;
-
-  cv::dnn::NMSBoxes(obboxes, confidences, this->prob_threshold, this->nms_threshold, indices);
+  std::vector<int> indices = Utils::non_maximum_suppression_batched(
+    obboxes, confidences, class_ids, this->prob_threshold, this->nms_threshold);
 
   MODEL_DEBUG("Number of detections after NMS: {}", indices.size());
 
