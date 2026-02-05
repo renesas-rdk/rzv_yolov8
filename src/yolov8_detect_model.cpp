@@ -473,8 +473,8 @@ std::unique_ptr<ModelResult> YOLOv8DetectModel::postprocess(
   }
 
   // Apply Non-Maximum Suppression
-  std::vector<int> indices =
-    Utils::non_maximum_suppression(bboxes, confidences, this->prob_threshold, this->nms_threshold);
+  std::vector<int> indices = Utils::non_maximum_suppression_batched(
+    bboxes, confidences, class_ids, this->prob_threshold, this->nms_threshold);
 
   MODEL_DEBUG("Number of detections after NMS: {}", indices.size());
 
