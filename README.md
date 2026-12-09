@@ -23,7 +23,7 @@ The classes are designed to be used via the ``rzv_model::BaseModel`` interface (
 
 For preparing the AI model files and converting to the DRP-AI compatible format, please refer to the:
 - [Ultralytics YOLO Docs](https://docs.ultralytics.com/)
-- [How to convert yolov8_onnx models for V2H](https://github.com/renesas-rz/rzv_drp-ai_tvm/blob/v2.7.0/docs/model_list/how_to_convert/How_to_convert_yolov8_onnx_models_V2H.md)
+- [RUHMI MPU DRP-AI3](https://github.com/renesas/ruhmi-mpu-drp-ai3): the models must be compiled with RUHMI MPU DRP-AI3 (see `rzv_model`). The `hand_models` repository has the YOLOv8 compile script and a tutorial in `compilation/tutorial_model_compilation.md`; `chess_pieces_model/compilation/README.md` shows the steps for a YOLOv8 model end to end.
 
 ### Basic YOLOv8 Detection
 
